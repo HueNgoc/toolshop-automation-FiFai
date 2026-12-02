@@ -6,7 +6,15 @@ Ngày chạy: 2026-12-02
 
 Commit: `d065278`
 
-Chỉ ghi nhận bug khi test `green on PROD`, `red on BUGGY`, có `evidence attached` và có đối chiếu `expected vs actual`. Nhiều test đỏ cùng phát hiện một defect chỉ được tính là một bug. Trang CI ghi nhận các job PROD Chromium, Firefox, WebKit thành công; artifact PROD theo từng test không có trong dữ liệu được cung cấp, vì vậy trạng thái xanh được đối chiếu theo job CI.
+Branch: `feature/LyHue-sprint3`
+
+Artifact BUGGY: `report-buggy`
+
+Môi trường CI: Toolshop BUGGY (`sprint5-with-bugs`), Chromium, Python 3.12.16, Ubuntu; `BASE_URL=http://localhost:4200`, `API_URL=http://localhost:8091`, `ROUTE_PREFIX=/#`.
+
+Chỉ ghi nhận bug khi test `green on PROD`, `red on BUGGY`, có `evidence attached` và đối chiếu `expected vs actual`. Nhiều test đỏ cùng phát hiện một defect chỉ tính là một bug. Trang CI cho thấy các job PROD Chromium, Firefox và WebKit thành công; artifact PROD theo từng test không có trong dữ liệu hiện có nên chưa đối chiếu được trạng thái từng test riêng lẻ.
+
+Kết quả BUGGY trong run: 11 test thất bại và 1 lỗi ở bước fixture/setup.
 
 | Code | Feature | Title | Severity | Detected by |
 |---|---|---|---|---|
@@ -14,7 +22,7 @@ Chỉ ghi nhận bug khi test `green on PROD`, `red on BUGGY`, có `evidence att
 | BUG-002 | API giỏ hàng | Không tạo được giỏ hàng qua `POST /carts` | Cao | `test_cart_add_product_quantity_two_is_stored` |
 | BUG-003 | Tính giá giỏ hàng | Giá dòng hàng bằng 0 khi số lượng là 2 | Cao | `test_cart_line_price_equals_unit_price_times_quantity` |
 | BUG-004 | Điều hướng giỏ hàng | Thiếu nút tiếp tục mua sắm | Trung bình | `test_cart_continue_shopping_returns_to_home` |
-| BUG-005 | Validation đăng nhập | Form đăng nhập rỗng không hiện lỗi bắt buộc | Trung bình | `test_login_empty_form_shows_required_errors` |
+| BUG-005 | Kiểm tra dữ liệu đăng nhập | Form đăng nhập rỗng không hiện lỗi bắt buộc | Trung bình | `test_login_empty_form_shows_required_errors` |
 | BUG-006 | Trạng thái catalog rỗng | Danh sách sản phẩm rỗng không có thông báo | Trung bình | `test_home_with_empty_product_list_shows_no_results` |
 
 ## BUG-001
@@ -24,14 +32,14 @@ Chỉ ghi nhận bug khi test `green on PROD`, `red on BUGGY`, có `evidence att
 - **Title:** Kết quả tìm `wrench` có sản phẩm không khớp từ khóa
 - **Severity:** Trung bình
 - **Detected by:** `tests/api/test_products_api.py::test_search_api_returns_only_matching_names[wrench]`
-- **Environment:** BUGGY (`sprint5-with-bugs`), API `http://localhost:8091`, Chromium, CI run #46913537266.
+- **Environment:** BUGGY (`sprint5-with-bugs`), Chromium, API `http://localhost:8091`, CI run #46913537266.
 - **Steps to reproduce:**
   1. Gửi `GET /products/search?q=wrench` đến API BUGGY.
   2. Kiểm tra tên sản phẩm trong trường `data` của response.
-- **Expected:** Tên của mọi sản phẩm trả về đều chứa `wrench`, không phân biệt chữ hoa/thường.
+- **Expected:** Tên mọi sản phẩm trả về đều chứa `wrench`, không phân biệt chữ hoa/thường.
 - **Actual:** API trả về `Adjustable Wrench`, `Angled Spanner`, `Phillips Screwdriver`, `Circular Saw`; ba tên sau không chứa `wrench`.
 - **Evidence:** Artifact `report-buggy`, trace `test-results/tests-api-test-products-api-py-test-search-api-returns-only-matching-names-wrench/trace.zip`. Test API không tạo screenshot.
-- **Notes:** Chưa có screenshot cho test API trong artifact; không tạo ảnh thay thế. Không có test đỏ nào khác trong artifact chỉ ra cùng response này.
+- **Notes:** Artifact không có screenshot cho test API. Không tạo ảnh thay thế.
 
 ## BUG-002
 
@@ -39,15 +47,15 @@ Chỉ ghi nhận bug khi test `green on PROD`, `red on BUGGY`, có `evidence att
 - **Feature:** API giỏ hàng
 - **Title:** Không tạo được giỏ hàng qua `POST /carts`
 - **Severity:** Cao
-- **Detected by:** `tests/api/test_carts_api.py::test_cart_add_product_quantity_two_is_stored` (fixture `new_cart` lỗi trước khi vào thân test)
-- **Environment:** BUGGY (`sprint5-with-bugs`), API `http://localhost:8091`, Chromium, CI run #46913537266.
+- **Detected by:** `tests/api/test_carts_api.py::test_cart_add_product_quantity_two_is_stored`; lỗi xảy ra trong fixture `new_cart` trước khi test chạy vào thân hàm.
+- **Environment:** BUGGY (`sprint5-with-bugs`), Chromium, API `http://localhost:8091`, CI run #46913537266.
 - **Steps to reproduce:**
   1. Gửi `POST /carts` đến API BUGGY.
   2. Kiểm tra HTTP status và response body.
 - **Expected:** HTTP 201 và giỏ hàng mới có ID.
 - **Actual:** HTTP 404 với body `{"message":"Resource not found"}`.
 - **Evidence:** Artifact `report-buggy`, trace `test-results/tests-api-test-carts-api-py-test-cart-add-product-quantity-two-is-stored/trace.zip`. Lỗi fixture API không tạo screenshot.
-- **Notes:** Chưa có screenshot cho test API trong artifact; không tạo ảnh thay thế. Chưa có bằng chứng cho thấy lỗi API này có cùng nguyên nhân với BUG-003.
+- **Notes:** Cần thành viên xác minh thủ công; chưa ghi nhận việc kiểm thử thủ công. Artifact không có screenshot cho test API và không tạo ảnh thay thế.
 
 ## BUG-003
 
@@ -78,15 +86,15 @@ Chỉ ghi nhận bug khi test `green on PROD`, `red on BUGGY`, có `evidence att
   1. Thêm `Hammer` vào giỏ hàng.
   2. Mở trang giỏ hàng.
   3. Tìm và nhấn nút tiếp tục mua sắm.
-- **Expected:** Có nút tiếp tục mua sắm và khi nhấn sẽ quay lại catalog.
-- **Actual:** Screenshot có nút `Proceed to checkout` nhưng không có nút tiếp tục mua sắm. Locator `data-test="continue-shopping"` chờ 30 giây rồi timeout.
+- **Expected:** Có nút tiếp tục mua sắm; khi nhấn, trang quay lại catalog.
+- **Actual:** Screenshot có nút `Proceed to checkout` nhưng không có nút tiếp tục mua sắm. Locator `data-test="continue-shopping"` timeout sau 30 giây.
 - **Evidence:** Screenshot [screenshots/BUG-004.png](screenshots/BUG-004.png); artifact `report-buggy`, trace `test-results/tests-ui-test-products-py-test-cart-continue-shopping-returns-to-home-chromium/trace.zip`.
 - **Notes:** Không có test đỏ nào khác trong artifact chỉ ra nút giỏ hàng bị thiếu.
 
 ## BUG-005
 
 - **Code:** BUG-005
-- **Feature:** Validation đăng nhập
+- **Feature:** Kiểm tra dữ liệu đăng nhập
 - **Title:** Form đăng nhập rỗng không hiện lỗi bắt buộc
 - **Severity:** Trung bình
 - **Detected by:** `tests/ui/test_products.py::test_login_empty_form_shows_required_errors[chromium]`
@@ -98,7 +106,7 @@ Chỉ ghi nhận bug khi test `green on PROD`, `red on BUGGY`, có `evidence att
 - **Expected:** Hiện lỗi bắt buộc cho email và mật khẩu.
 - **Actual:** Hai trường vẫn trống nhưng trang hiện `Invalid email or password`; không hiện lỗi bắt buộc cho từng trường.
 - **Evidence:** Screenshot [screenshots/BUG-005.png](screenshots/BUG-005.png); artifact `report-buggy`, trace `test-results/tests-ui-test-products-py-test-login-empty-form-shows-required-errors-chromium/trace.zip`.
-- **Notes:** `test_logged_in_page_shows_user_menu` cũng kết thúc ở trang đăng nhập với `Invalid email or password`, nhưng cần con người kiểm tra tài khoản tạo qua API và trạng thái đăng nhập trước khi xác nhận đó là bug riêng. Không tính test này thêm lần nữa.
+- **Notes:** Cần thành viên xác minh thủ công; chưa ghi nhận việc kiểm thử thủ công. Không xem lỗi fixture đăng nhập bằng tài khoản API là bug riêng khi chưa xác minh nguyên nhân.
 
 ## BUG-006
 
@@ -117,11 +125,12 @@ Chỉ ghi nhận bug khi test `green on PROD`, `red on BUGGY`, có `evidence att
 - **Evidence:** Screenshot [screenshots/BUG-006.png](screenshots/BUG-006.png); artifact `report-buggy`, trace `test-results/tests-ui-test-network-py-test-home-with-empty-product-list-shows-no-results-chromium/trace.zip`.
 - **Notes:** Khác với tìm kiếm không có kết quả, nơi phiên bản BUGGY hiển thị `0 products found`. Các test tìm kiếm không có kết quả bị đỏ do yêu cầu câu chữ cụ thể, không tính thêm là bug.
 
-  Các test đỏ khác không được tính là bug trong run này:
-  - `tests/bdd/test_product_search.py::test_search_for_a_product_that_does_not_exist` và `tests/ui/test_products.py::test_search_unknown_keyword_shows_no_results_message[chromium]`: trang hiển thị `0 products found for 'zzz-no-such-tool'`; test đòi đúng câu `There are no products found.` Trạng thái không có kết quả vẫn được hiển thị.
-  - `tests/ui/test_products.py::test_price_slider_filters_products[chromium]`: test đòi HTTP method `QUERY`, trong khi code Page Object ghi rõ BUGGY gọi `GET /products?...`; đây là khác biệt được ghi nhận giữa PROD và BUGGY.
-  - `tests/ui/test_products.py::test_contact_accepts_empty_attachment[chromium]`: screenshot có lỗi subject bắt buộc và message tối thiểu 50 ký tự; nội dung test cung cấp ngắn hơn 50 ký tự. Locator `get_by_role("alert")` cũng khớp nhiều alert. Chưa thể kết luận hành vi file đính kèm.
-  - `tests/ui/test_products.py::test_logged_in_page_shows_user_menu[chromium]`: cần xác minh thủ công tài khoản API và auth state; không tính là bug riêng khi chưa biết nguyên nhân.
-  - `tests/ui/test_products.py::test_footer_github_link_opens_new_tab[chromium]`: locator yêu cầu một thẻ `footer a` với href cụ thể và timeout; các ảnh khác cho thấy có link GitHub ở phần chân trang. Chưa đủ bằng chứng kết luận link bị hỏng.
+## Không tính
 
-  Không có test đỏ nào khác được phân loại là website chậm. Timeout của Continue Shopping được tính ở BUG-004 vì screenshot cho thấy nút không có trên trang.
+- `tests/bdd/test_product_search.py::test_search_for_a_product_that_does_not_exist` và `tests/ui/test_products.py::test_search_unknown_keyword_shows_no_results_message[chromium]`: trang hiển thị `0 products found for 'zzz-no-such-tool'`; test yêu cầu đúng câu `There are no products found.` Trạng thái không có kết quả vẫn được hiển thị.
+- `tests/ui/test_products.py::test_price_slider_filters_products[chromium]`: test yêu cầu HTTP method `QUERY`, trong khi code Page Object ghi BUGGY gọi `GET /products?...`; đây là khác biệt được ghi nhận giữa PROD và BUGGY.
+- `tests/ui/test_products.py::test_contact_accepts_empty_attachment[chromium]`: screenshot có lỗi subject bắt buộc và message tối thiểu 50 ký tự; nội dung test cung cấp ngắn hơn 50 ký tự. Locator `get_by_role("alert")` cũng khớp nhiều alert. Chưa thể kết luận hành vi file đính kèm.
+- `tests/ui/test_products.py::test_logged_in_page_shows_user_menu[chromium]`: cần xác minh thủ công tài khoản API và trạng thái đăng nhập; chưa biết nguyên nhân nên không tính là bug riêng.
+- `tests/ui/test_products.py::test_footer_github_link_opens_new_tab[chromium]`: locator yêu cầu thẻ `footer a` với href cụ thể rồi timeout; ảnh khác cho thấy có link GitHub ở chân trang. Chưa đủ bằng chứng kết luận link bị hỏng.
+
+Không có test đỏ nào khác được phân loại là website chậm. Timeout của Continue Shopping được tính ở BUG-004 vì screenshot cho thấy nút không có trên trang.
