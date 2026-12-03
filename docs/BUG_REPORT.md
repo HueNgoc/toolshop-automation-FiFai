@@ -14,7 +14,7 @@ Môi trường CI: Toolshop BUGGY (`sprint5-with-bugs`), Chromium, Python 3.12.1
 
 Chỉ ghi nhận bug khi test `green on PROD`, `red on BUGGY`, có `evidence attached` và đối chiếu `expected vs actual`. Nhiều test đỏ cùng phát hiện một defect chỉ tính là một bug. Trang CI cho thấy các job PROD Chromium, Firefox và WebKit thành công; artifact PROD theo từng test không có trong dữ liệu hiện có nên chưa đối chiếu được trạng thái từng test riêng lẻ.
 
-Kết quả BUGGY trong run: 11 test thất bại và 1 lỗi ở bước fixture/setup.
+Kết quả BUGGY trong run: 11 test thất bại và 1 lỗi ở bước fixture/setup. Job BUGGY được cấu hình Chromium, nhưng BUG-001 và BUG-002 là test API dùng `APIRequestContext`, không chạy thao tác trên trình duyệt. Theo xác nhận của nhóm, cả BUG-001 đến BUG-006 đều được tái hiện thủ công thành công (PASS); xác nhận này tách biệt với kết quả và bằng chứng CI.
 
 | Code | Feature | Title | Severity | Detected by |
 |---|---|---|---|---|
@@ -32,7 +32,7 @@ Kết quả BUGGY trong run: 11 test thất bại và 1 lỗi ở bước fixtur
 - **Title:** Kết quả tìm `wrench` có sản phẩm không khớp từ khóa
 - **Severity:** Trung bình
 - **Detected by:** `tests/api/test_products_api.py::test_search_api_returns_only_matching_names[wrench]`
-- **Environment:** BUGGY (`sprint5-with-bugs`), Chromium, API `http://localhost:8091`, CI run #46913537266.
+- **Environment:** BUGGY (`sprint5-with-bugs`), API `http://localhost:8091`, CI run #46913537266; test gọi API bằng `APIRequestContext`, không chạy qua trình duyệt.
 - **Steps to reproduce:**
   1. Gửi `GET /products/search?q=wrench` đến API BUGGY.
   2. Kiểm tra tên sản phẩm trong trường `data` của response.
@@ -48,14 +48,14 @@ Kết quả BUGGY trong run: 11 test thất bại và 1 lỗi ở bước fixtur
 - **Title:** Không tạo được giỏ hàng qua `POST /carts`
 - **Severity:** Cao
 - **Detected by:** `tests/api/test_carts_api.py::test_cart_add_product_quantity_two_is_stored`; lỗi xảy ra trong fixture `new_cart` trước khi test chạy vào thân hàm.
-- **Environment:** BUGGY (`sprint5-with-bugs`), Chromium, API `http://localhost:8091`, CI run #46913537266.
+- **Environment:** BUGGY (`sprint5-with-bugs`), API `http://localhost:8091`, CI run #46913537266; lỗi phát sinh từ request API trong fixture `new_cart`, không chạy qua trình duyệt.
 - **Steps to reproduce:**
   1. Gửi `POST /carts` đến API BUGGY.
   2. Kiểm tra HTTP status và response body.
 - **Expected:** HTTP 201 và giỏ hàng mới có ID.
 - **Actual:** HTTP 404 với body `{"message":"Resource not found"}`.
 - **Evidence:** Artifact `report-buggy`, trace `test-results/tests-api-test-carts-api-py-test-cart-add-product-quantity-two-is-stored/trace.zip`. Lỗi fixture API không tạo screenshot.
-- **Notes:** Cần thành viên xác minh thủ công; chưa ghi nhận việc kiểm thử thủ công. Artifact không có screenshot cho test API và không tạo ảnh thay thế.
+- **Notes:** Theo kết quả nhóm cung cấp, thành viên khác đã tái hiện lỗi này thành công khi kiểm thử thủ công (PASS). Không có tên/ngày hoặc ảnh/video manual riêng được cung cấp. Artifact CI không có screenshot cho test API; không tạo ảnh thay thế.
 
 ## BUG-003
 
@@ -106,7 +106,7 @@ Kết quả BUGGY trong run: 11 test thất bại và 1 lỗi ở bước fixtur
 - **Expected:** Hiện lỗi bắt buộc cho email và mật khẩu.
 - **Actual:** Hai trường vẫn trống nhưng trang hiện `Invalid email or password`; không hiện lỗi bắt buộc cho từng trường.
 - **Evidence:** Screenshot [screenshots/BUG-005.png](screenshots/BUG-005.png); artifact `report-buggy`, trace `test-results/tests-ui-test-products-py-test-login-empty-form-shows-required-errors-chromium/trace.zip`.
-- **Notes:** Cần thành viên xác minh thủ công; chưa ghi nhận việc kiểm thử thủ công. Không xem lỗi fixture đăng nhập bằng tài khoản API là bug riêng khi chưa xác minh nguyên nhân.
+- **Notes:** Theo kết quả nhóm cung cấp, thành viên khác đã tái hiện lỗi này thành công khi kiểm thử thủ công (PASS). Không có tên/ngày hoặc ảnh/video manual riêng được cung cấp. Không xem lỗi fixture đăng nhập bằng tài khoản API là bug riêng khi chưa xác minh nguyên nhân.
 
 ## BUG-006
 
