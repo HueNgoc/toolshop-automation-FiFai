@@ -163,10 +163,8 @@ def test_login_empty_form_shows_required_errors(page):
 def test_logged_in_page_shows_user_menu(logged_in_page):
     """Goal: verify a previously authenticated user can access the account.
     Precondition: authentication state is saved in auth_state.
-    Expected: account page displays My account and QA Bot."""
+    Expected: account navigation displays QA Bot."""
     account = AccountPage(logged_in_page).open()
-
-    expect(account.title).to_have_text("My account")
 
     expect(account.nav_menu).to_contain_text("QA Bot")
 

@@ -4,7 +4,7 @@ import re
 import pytest  # noqa: F401
 from playwright.sync_api import expect
 
-from pages.account_page import AccountPage  # noqa: F401
+from pages.account_page import AccountPage
 from pages.home_page import HomePage  # noqa: F401
 
 PRODUCT_LIST = re.compile(r"/products(\?.*)?$")
@@ -44,5 +44,7 @@ def test_home_with_empty_product_list_shows_no_results(page):
 @pytest.mark.ui
 @pytest.mark.smoke
 def test_account_page_after_login(logged_in_page):
-    logged_in_page.goto("/account")
-    # Các assertion kiểm tra nội dung trang tài khoản
+    account = AccountPage(logged_in_page).open()
+
+    expect(logged_in_page).to_have_url(re.compile(r"/account$"))
+    expect(account.title).to_have_text("My account")
