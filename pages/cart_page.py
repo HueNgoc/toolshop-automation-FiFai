@@ -1,8 +1,10 @@
+
 from pages.base_page import BasePage
+from pages.home_page import HomePage
 
 
 def money(text: str) -> float:
-    """'$28.30' -> 28.3"""
+    """Convert a price string such as '$28.30' to 28.3."""
     return float(text.replace("$", "").replace(",", "").strip())
 
 
@@ -18,7 +20,11 @@ class CartPage(BasePage):
         self.continue_shopping = page.get_by_test_id("continue-shopping")
 
     def line_totals(self) -> list[float]:
-        return [money(t) for t in self.line_prices.all_inner_texts()]
+        return [money(text) for text in self.line_prices.all_inner_texts()]
 
     def total_value(self) -> float:
         return money(self.total.inner_text())
+
+    def continue_shopping_to_home(self) -> HomePage:
+        self.continue_shopping.click()
+        return HomePage(self.page)

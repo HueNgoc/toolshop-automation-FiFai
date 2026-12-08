@@ -3,9 +3,20 @@ from pathlib import Path
 
 import pytest
 
-from conftest import new_email, register_user, strong_password  # noqa: F401  (you will need them)
-
 KEYWORDS = json.loads((Path(__file__).parents[2] / "data" / "search_keywords.json").read_text())
+pytestmark = [pytest.mark.api, pytest.mark.regression]
+
+
+@pytest.mark.smoke
+def test_status_endpoint_returns_toolshop(api):
+    """Goal: verify Toolshop API health and application identity."""
+    response = api.get("/status")
+
+    assert response.status == 200, response.text()
+
+    body = response.json()
+    assert body["app_name"] == "Toolshop"
+    assert isinstance(body["environment"], str) and body["environment"].strip()
 # ---------------------------------------------------------------- B2.2
 @pytest.mark.api
 @pytest.mark.smoke

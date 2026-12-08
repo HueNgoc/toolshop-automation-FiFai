@@ -148,9 +148,9 @@ Bảng dưới đây phản ánh các test và dữ liệu được khai báo tr
 | UI-PR-06 `test_cart_continue_shopping_returns_to_home` | Giỏ hàng | Kiểm tra nút tiếp tục mua sắm. | Thêm Hammer; mở giỏ; nhấn Continue Shopping. | Hammer | Tên Hammer hiện trong giỏ trước thao tác; sau thao tác thấy danh sách catalog. |
 | UI-PR-07 `test_login_empty_form_shows_required_errors` | Đăng nhập | Gửi form đăng nhập trống. | Mở trang đăng nhập; nhấn submit. | Email và mật khẩu trống | Email có lỗi `Email is required`; mật khẩu có lỗi `Password is required`. |
 | UI-PR-08 `test_logged_in_page_shows_user_menu` | Tài khoản | Kiểm tra menu người dùng sau đăng nhập. | Sử dụng fixture đăng nhập; kiểm tra menu người dùng. | Tài khoản `QA Bot` do fixture tạo | Menu người dùng chứa `QA Bot`. |
-| UI-PR-09 `test_price_slider_filters_products` | Bộ lọc giá | Giảm giới hạn giá tối đa và kiểm tra yêu cầu/kết quả. | Ghi giá trị max; giảm 1; kiểm tra request và giá sản phẩm. | Giới hạn mới `after = before - 1` | Assertion yêu cầu giá max giảm đúng 1; request được kiểm tra phải có method `QUERY` và payload `between=price,1,{int(after)}`; các giá hiển thị không vượt max. |
-| UI-PR-10 `test_contact_accepts_empty_attachment` | Liên hệ/tệp đính kèm | Gửi form kèm tệp rỗng. | Điền form; đính kèm tệp rỗng; gửi. | `empty.txt` 0 byte; QA/Tester; `qa.tester@example.com`; subject `Customer service`; message `I am testing the empty file attachment feature.` | Success alert hiển thị. |
-| UI-PR-11 `test_contact_rejects_non_empty_attachment` | Liên hệ/tệp đính kèm | Gửi form có đính kèm tệp chứa nội dung. | Điền form; đính kèm tệp; gửi. | `non_empty.txt` chứa `This file should be rejected.`; QA/Tester; `qa.tester@example.com`; subject `None`; message `I am testing the non-empty file attachment feature.` | Hiển thị thông báo validation đầu tiên của form. |
+| UI-PR-09 `test_price_slider_filters_products` | Bộ lọc giá | Giảm giới hạn giá tối đa và kiểm tra danh sách sản phẩm được cập nhật. | Mở catalog; ghi giá trị max; nhấn PageDown một lần; kiểm tra giá trị max và danh sách sản phẩm. | Giới hạn giá tối đa trước và sau khi giảm; danh sách sản phẩm từ API | Giá trị max giảm; danh sách sản phẩm hiển thị khớp với dữ liệu API và giá không vượt quá giới hạn mới. |
+| UI-PR-10 `test_contact_selects_empty_attachment` | Liên hệ/tệp đính kèm | Kiểm tra có thể chọn tệp đính kèm rỗng. | Mở trang Contact; tạo tệp rỗng; chọn tệp; kiểm tra thông tin tệp trong input. | `empty.txt`; kích thước 0 byte | Input có đúng một tệp được chọn; tên là `empty.txt` và kích thước bằng 0 byte. |
+| UI-PR-11 `test_contact_selects_non_empty_attachment` | Liên hệ/tệp đính kèm | Kiểm tra có thể chọn tệp đính kèm có nội dung. | Mở trang Contact; tạo tệp có nội dung; chọn tệp; kiểm tra thông tin tệp trong input. | `non_empty.txt`; nội dung `Testing file attachment.` | Input có đúng một tệp được chọn; tên là `non_empty.txt` và kích thước lớn hơn 0. |
 | UI-PR-12 `test_footer_github_link_opens_new_tab` | Liên kết ngoài | Mở liên kết GitHub ở tab mới. | Mở trang chủ; nhấn GitHub ở footer; kiểm tra URL tab mới. | URL khớp `https://github.com/` | Tab mới điều hướng đến URL GitHub. |
 | UI-NW-01 `test_home_without_images_still_lists_products` | Tải tài nguyên | Chặn ảnh và kiểm tra catalog. | Chặn request ảnh; mở trang chủ. | Định dạng ảnh png/jpg/jpeg/webp/avif/svg | Tên sản phẩm vẫn hiển thị và có ít nhất một request ảnh bị chặn. |
 | UI-NW-02 `test_home_with_empty_product_list_shows_no_results` | Catalog rỗng | Mock API danh sách rỗng. | Mock response danh sách sản phẩm; mở trang chủ. | HTTP 200; `data: []`; `total: 0` | Hiện `There are no products found.` và không có thẻ sản phẩm. |
@@ -170,7 +170,6 @@ Bảng dưới đây phản ánh các test và dữ liệu được khai báo tr
 | BDD-PR-03 `Search for existing products: saw` | Tìm kiếm (BDD) | Tìm sản phẩm bằng kịch bản BDD. | Mở catalog; tìm `saw`; kiểm tra tên kết quả. | `saw` | Có kết quả và mọi tên chứa `saw`. |
 | BDD-PR-04 `Search for a product that does not exist` | Tìm kiếm (BDD) | Tìm từ khóa không có sản phẩm. | Mở catalog; tìm từ khóa; kiểm tra thông báo và thẻ. | `zzz-no-such-tool` | Hiện `There are no products found.` và không có thẻ sản phẩm. |
 
-**Ghi chú UI-PR-11:** Test hiện tại chỉ kiểm tra `contact.errors.first` hiển thị. Dữ liệu còn đặt `subject=None`, vì vậy assertion chưa xác nhận lỗi hiển thị bắt nguồn từ tệp đính kèm.
 
 ## Báo cáo lỗi BUGGY
 
@@ -182,5 +181,3 @@ Bảng dưới đây phản ánh các test và dữ liệu được khai báo tr
 | Test | Công cụ | AI viết gì | Sai ở đâu | Em sửa thành | Commit |
 |---|---|---|---|---|---|
 | `test_account_page_after_login` | Codex | Draft `docs/ai-drafts/test_account_page_after_login.py` mở `AccountPage` và chỉ kiểm tra `account.title` hiển thị. | Assertion chưa xác nhận URL `/account` hoặc nội dung tiêu đề `My account`; tiêu đề cũng trùng một phần với test user menu. | Sinh viên thêm kiểm tra URL và tiêu đề chính xác cho test này; tách `test_logged_in_page_shows_user_menu` để chỉ kiểm tra menu `QA Bot`. | Draft: `feb52cc`; commit review: chưa có. |
-
-Theo kết quả được nhóm cung cấp, hai test sau review đều **PASS trên Chromium**. Chưa có mã commit cho phiên bản review trong Git history.
