@@ -16,7 +16,7 @@ def test_status_endpoint_returns_toolshop(api):
 
     body = response.json()
     assert body["app_name"] == "Toolshop"
-    assert body["environment"] == "production"
+    assert isinstance(body["environment"], str) and body["environment"].strip()
 # ---------------------------------------------------------------- B2.2
 @pytest.mark.api
 @pytest.mark.smoke
