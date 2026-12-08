@@ -1,11 +1,4 @@
-import json
-from pathlib import Path
-
 import pytest
-
-from conftest import new_email, register_user, strong_password  # noqa: F401  (you will need them)
-
-KEYWORDS = json.loads((Path(__file__).parents[2] / "data" / "search_keywords.json").read_text())
 
 @pytest.mark.api
 def test_register_empty_body_returns_422_with_field_errors(api):

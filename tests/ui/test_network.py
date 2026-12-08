@@ -1,50 +1,166 @@
 import json
 import re
 
-import pytest  # noqa: F401
+import pytest
 from playwright.sync_api import expect
 
 from pages.account_page import AccountPage
-from pages.home_page import HomePage  # noqa: F401
+from pages.home_page import HomePage
+
 
 PRODUCT_LIST = re.compile(r"/products(\?.*)?$")
-EMPTY_PAGE = {"current_page": 1, "data": [], "from": None, "last_page": 1,
-              "per_page": 9, "to": None, "total": 0}
+
+EMPTY_PAGE = {
+    "current_page": 1,
+    "data": [],
+    "from": None,
+    "last_page": 1,
+    "per_page": 9,
+    "to": None,
+    "total": 0,
+}
 
 
-# ---------------------------------------------------------------- B2.7
+# ---------------------------------------------------------
+# 1. NETWORK - BLOCK IMAGE REQUESTS (B2.7)
+
 @pytest.mark.ui
 @pytest.mark.smoke
 def test_home_without_images_still_lists_products(page):
-    """Goal: the page works without images. Precondition: none.
-    Expected: product names visible AND at least one image request was aborted (prove the route ran)."""
-    blocked = []
+    """
+    Goal: verify the home page works when image requests fail.
+    Precondition: the product list API is available.
+    Expected: product names remain visible when image requests are blocked.
+    """
+    blocked_images = []
 
-    def block(route):
-        blocked.append(route.request.url)
+    def block_image_request(route):
+        blocked_images.append(route.request.url)
         route.abort()
 
-    page.route(re.compile(r"\.(png|jpe?g|webp|avif|svg)(\?.*)?$"), block)
+    page.route(
+        re.compile(r"\.(png|jpe?g|webp|avif|svg)(\?.*)?$"),
+        block_image_request
+    )
+
     home = HomePage(page).open()
+
     expect(home.product_names.first).to_be_visible()
-    assert blocked, "no image request was blocked"
+
+    assert blocked_images, "No image request was blocked"
 
 
-# ---------------------------------------------------------------- B2.8
+# ---------------------------------------------------------
+# 2. NETWORK - MOCK EMPTY PRODUCT LIST (B2.8)
+
 @pytest.mark.ui
 def test_home_with_empty_product_list_shows_no_results(page):
-    """Goal: empty state of the grid. Precondition: list API mocked with EMPTY_PAGE.
-    Expected: 'There are no products found.' and 0 product cards."""
-    page.route(PRODUCT_LIST, lambda route: route.fulfill(
-        status=200, content_type="application/json", body=json.dumps(EMPTY_PAGE)))
+    """
+    Goal: verify the empty state of the product grid.
+    Precondition: product list API is mocked with an empty response.
+    Expected: no-results message is displayed and zero product cards exist.
+    """
+    page.route(
+        PRODUCT_LIST,
+        lambda route: route.fulfill(
+            status=200,
+            content_type="application/json",
+            body=json.dumps(EMPTY_PAGE)
+        )
+    )
+
     home = HomePage(page).open()
-    expect(home.no_results).to_have_text("There are no products found.")
+
+    expect(home.no_results).to_have_text(
+        "There are no products found."
+    )
+
     expect(home.product_names).to_have_count(0)
+
+
+# ---------------------------------------------------------
+# 3. ACCOUNT - AUTHENTICATED USER (B2.12)
 
 @pytest.mark.ui
 @pytest.mark.smoke
 def test_account_page_after_login(logged_in_page):
+    """
+    Goal: verify an authenticated user can access the account page.
+    Precondition: authentication state is available.
+    Expected: account URL is displayed and page title is My account.
+    """
     account = AccountPage(logged_in_page).open()
 
-    expect(logged_in_page).to_have_url(re.compile(r"/account$"))
+    expect(logged_in_page).to_have_url(
+        re.compile(r"/account$")
+    )
+
     expect(account.title).to_have_text("My account")
+
+
+
+# ---------------------------------------------------------
+# 4. NETWORK - MOCK CUSTOM PRODUCT LIST
+
+@pytest.mark.ui
+def test_home_displays_custom_mocked_product(page):
+    """
+    Goal: verify the product grid displays data returned by a mocked API.
+    Precondition: the product list API is intercepted.
+    Expected: only the mocked product name and price are displayed.
+    """
+    mocked_product = {
+        "id": "MOCKPRODUCT000000000000001",
+        "name": "Mock Test Product",
+        "description": "Product used for route testing",
+        "price": 12.5,
+        "is_location_offer": False,
+        "is_rental": False,
+        "co2_rating": "D",
+        "in_stock": True,
+        "is_eco_friendly": False,
+        "product_image": {
+            "id": "MOCKIMAGE00000000000000001",
+            "by_name": "Test",
+            "by_url": "https://example.com",
+            "source_name": "Test",
+            "source_url": "https://example.com",
+            "file_name": "mock.avif",
+            "title": "Mock product image"
+        },
+        "category": {
+            "id": "MOCKCATEGORY00000000000001",
+            "name": "Mock Category",
+            "slug": "mock-category"
+        },
+        "brand": {
+            "id": "MOCKBRAND000000000000001",
+            "name": "Mock Brand"
+        }
+    }
+
+    mocked_response = {
+        "current_page": 1,
+        "data": [mocked_product],
+        "from": 1,
+        "last_page": 1,
+        "per_page": 9,
+        "to": 1,
+        "total": 1
+    }
+
+    page.route(
+        PRODUCT_LIST,
+        lambda route: route.fulfill(
+            status=200,
+            content_type="application/json",
+            body=json.dumps(mocked_response)
+        )
+    )
+
+    home = HomePage(page).open()
+
+    expect(home.product_names).to_have_text(["Mock Test Product"])
+
+    prices = home.prices()
+    assert prices == [12.5], prices

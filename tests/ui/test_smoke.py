@@ -1,22 +1,22 @@
 
+import re
+
 import pytest
 from playwright.sync_api import expect
 
-from pages.home_page import HomePage
-from pages.product_page import ProductPage
-from pages.login_page import LoginPage
 from pages.contact_page import ContactPage
-import re
+from pages.home_page import HomePage
+from pages.login_page import LoginPage
 
 
+@pytest.mark.ui
 @pytest.mark.smoke
-def test_search_pliers(page):
+def test_search_pliers_returns_matching_products(page):
     """
-    Mục tiêu: Kiểm tra chức năng tìm kiếm sản phẩm pliers.
+    Mục tiêu: Kiểm tra chức năng tìm kiếm sản phẩm theo từ khóa.
     Điều kiện: Người dùng mở trang chủ và nhập từ khóa pliers.
-    Kết quả mong đợi: Tất cả tên sản phẩm hiển thị đều chứa pliers.
+    Kết quả mong đợi: Có sản phẩm được hiển thị và tất cả tên sản phẩm đều chứa pliers.
     """
-
     home_page = HomePage(page)
 
     # Mở trang chủ
@@ -34,21 +34,21 @@ def test_search_pliers(page):
     # Kiểm tra có sản phẩm
     assert len(product_names) > 0, "Không tìm thấy sản phẩm!"
 
-    # Kiểm tra tất cả sản phẩm đều chứa pliers
+    # Kiểm tra tất cả sản phẩm đều chứa từ khóa pliers
     for name in product_names:
         assert "pliers" in name.lower(), (
             f"Sản phẩm không chứa từ khóa pliers: {name}"
         )
 
 
+@pytest.mark.ui
 @pytest.mark.smoke
-def test_add_product_to_cart(page):
+def test_add_product_to_cart_updates_cart_quantity(page):
     """
     Mục tiêu: Kiểm tra chức năng thêm sản phẩm vào giỏ hàng.
-    Điều kiện: Người dùng mở sản phẩm Claw Hammer.
+    Điều kiện: Người dùng mở sản phẩm Claw Hammer và chọn số lượng 3.
     Kết quả mong đợi: Badge giỏ hàng hiển thị số lượng 3.
     """
-
     home_page = HomePage(page)
 
     # Mở trang chủ
@@ -57,30 +57,31 @@ def test_add_product_to_cart(page):
     # Tìm kiếm sản phẩm Claw Hammer
     home_page.search("Claw Hammer")
 
-    # Mở chính xác sản phẩm Claw Hammer
+    # Mở sản phẩm Claw Hammer
     product_page = home_page.open_product("Claw Hammer")
 
     # Thêm sản phẩm với số lượng 3
     product_page.add_to_cart(3)
 
-    # Kiểm tra badge giỏ hàng hiển thị 3
+    # Kiểm tra số lượng trên badge giỏ hàng
     expect(product_page.cart_quantity).to_have_text("3")
 
 
+@pytest.mark.ui
 @pytest.mark.smoke
-def test_login_invalid_email(page):
+def test_login_invalid_email_shows_error(page):
     """
     Mục tiêu: Kiểm tra chức năng đăng nhập với email không tồn tại.
     Điều kiện: Người dùng nhập email không tồn tại và mật khẩu bất kỳ.
-    Kết quả mong đợi: Hiện Invalid email or password, URL vẫn kết thúc bằng /auth/login.
+    Kết quả mong đợi: Hiển thị thông báo Invalid email or password
+    và người dùng vẫn ở trang đăng nhập.
     """
-
     login_page = LoginPage(page)
 
     # Mở trang đăng nhập
     login_page.open()
 
-    # Nhập email không tồn tại và mật khẩu bất kỳ
+    # Nhập thông tin đăng nhập không hợp lệ
     login_page.login(
         "nonexistent.20261110@example.com",
         "AnyPassword123!"
@@ -97,22 +98,21 @@ def test_login_invalid_email(page):
     )
 
 
+@pytest.mark.ui
 @pytest.mark.smoke
-def test_contact_form_empty(page):
+def test_contact_empty_form_shows_required_errors(page):
     """
     Mục tiêu: Kiểm tra validation khi gửi form Contact trống.
     Điều kiện: Người dùng mở trang Contact và không nhập thông tin.
-    Kết quả mong đợi: Hiện Subject is required và Message is required.
+    Kết quả mong đợi: Hiển thị lỗi Subject is required và Message is required.
     """
-
     contact_page = ContactPage(page)
 
     # Mở trang Contact
     contact_page.open()
 
-    # Nhấn Send khi form đang trống
+    # Gửi form khi chưa nhập thông tin
     contact_page.submit()
-
 
     # Kiểm tra lỗi Subject
     expect(contact_page.subject_error).to_be_visible()
@@ -125,4 +125,3 @@ def test_contact_form_empty(page):
     expect(contact_page.message_error).to_contain_text(
         "Message is required"
     )
-
