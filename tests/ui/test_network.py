@@ -1,3 +1,4 @@
+
 import json
 import re
 
@@ -7,6 +8,8 @@ from playwright.sync_api import expect
 from pages.account_page import AccountPage
 from pages.home_page import HomePage
 
+
+pytestmark = pytest.mark.ui
 
 PRODUCT_LIST = re.compile(r"/products(\?.*)?$")
 
@@ -24,7 +27,6 @@ EMPTY_PAGE = {
 # ---------------------------------------------------------
 # 1. NETWORK - BLOCK IMAGE REQUESTS (B2.7)
 
-@pytest.mark.ui
 @pytest.mark.smoke
 def test_home_without_images_still_lists_products(page):
     """
@@ -46,14 +48,12 @@ def test_home_without_images_still_lists_products(page):
     home = HomePage(page).open()
 
     expect(home.product_names.first).to_be_visible()
-
     assert blocked_images, "No image request was blocked"
 
 
 # ---------------------------------------------------------
 # 2. NETWORK - MOCK EMPTY PRODUCT LIST (B2.8)
 
-@pytest.mark.ui
 def test_home_with_empty_product_list_shows_no_results(page):
     """
     Goal: verify the empty state of the product grid.
@@ -74,14 +74,12 @@ def test_home_with_empty_product_list_shows_no_results(page):
     expect(home.no_results).to_have_text(
         "There are no products found."
     )
-
     expect(home.product_names).to_have_count(0)
 
 
 # ---------------------------------------------------------
 # 3. ACCOUNT - AUTHENTICATED USER (B2.12)
 
-@pytest.mark.ui
 @pytest.mark.smoke
 def test_account_page_after_login(logged_in_page):
     """
@@ -94,15 +92,12 @@ def test_account_page_after_login(logged_in_page):
     expect(logged_in_page).to_have_url(
         re.compile(r"/account$")
     )
-
     expect(account.title).to_have_text("My account")
-
 
 
 # ---------------------------------------------------------
 # 4. NETWORK - MOCK CUSTOM PRODUCT LIST
 
-@pytest.mark.ui
 def test_home_displays_custom_mocked_product(page):
     """
     Goal: verify the product grid displays data returned by a mocked API.
@@ -164,3 +159,27 @@ def test_home_displays_custom_mocked_product(page):
 
     prices = home.prices()
     assert prices == [12.5], prices
+
+
+# ---------------------------------------------------------
+# 5. NETWORK - PRODUCT API FAILURE (B2.9)
+
+def test_home_when_product_api_fails_page_stays_usable(page):
+    """
+    Goal: verify the home page remains usable when the product API fails.
+    Precondition: product list API returns HTTP 500.
+    Expected: search box remains editable and no product cards are displayed.
+    """
+    page.route(
+        PRODUCT_LIST,
+        lambda route: route.fulfill(
+            status=500,
+            content_type="application/json",
+            body="{}"
+        )
+    )
+
+    home = HomePage(page).open()
+
+    expect(home.search_box).to_be_editable()
+    expect(home.product_names).to_have_count(0)
