@@ -63,7 +63,7 @@ Kết quả BUGGY trong run: 11 test thất bại và 1 lỗi ở bước fixtur
 - **Feature:** Tính giá giỏ hàng
 - **Title:** Giá dòng hàng bằng 0 khi số lượng là 2
 - **Severity:** Cao
-- **Detected by:** `tests/ui/test_products.py::test_cart_line_price_equals_unit_price_times_quantity[chromium]`
+- **Detected by:** `tests/ui/test_cart.py::test_cart_line_price_equals_unit_price_times_quantity[chromium]`
 - **Environment:** BUGGY (`sprint5-with-bugs`), Chromium, `http://localhost:4200/#/checkout`, CI run #46913537266.
 - **Steps to reproduce:**
   1. Mở catalog và chọn sản phẩm `Hammer`.
@@ -80,7 +80,7 @@ Kết quả BUGGY trong run: 11 test thất bại và 1 lỗi ở bước fixtur
 - **Feature:** Điều hướng giỏ hàng
 - **Title:** Thiếu nút tiếp tục mua sắm
 - **Severity:** Trung bình
-- **Detected by:** `tests/ui/test_products.py::test_cart_continue_shopping_returns_to_home[chromium]`
+- **Detected by:** `tests/ui/test_cart.py::test_cart_continue_shopping_returns_to_home[chromium]`
 - **Environment:** BUGGY (`sprint5-with-bugs`), Chromium, `http://localhost:4200/#/checkout`, CI run #46913537266.
 - **Steps to reproduce:**
   1. Thêm `Hammer` vào giỏ hàng.
@@ -97,7 +97,7 @@ Kết quả BUGGY trong run: 11 test thất bại và 1 lỗi ở bước fixtur
 - **Feature:** Kiểm tra dữ liệu đăng nhập
 - **Title:** Form đăng nhập rỗng không hiện lỗi bắt buộc
 - **Severity:** Trung bình
-- **Detected by:** `tests/ui/test_products.py::test_login_empty_form_shows_required_errors[chromium]`
+- **Detected by:** `tests/ui/test_auth.py::test_login_empty_form_shows_required_errors[chromium]`
 - **Environment:** BUGGY (`sprint5-with-bugs`), Chromium, `http://localhost:4200/#/auth/login`, CI run #46913537266.
 - **Steps to reproduce:**
   1. Mở trang đăng nhập.
@@ -127,10 +127,10 @@ Kết quả BUGGY trong run: 11 test thất bại và 1 lỗi ở bước fixtur
 
 ## Không tính
 
-- `tests/bdd/test_product_search.py::test_search_for_a_product_that_does_not_exist` và `tests/ui/test_products.py::test_search_unknown_keyword_shows_no_results_message[chromium]`: trang hiển thị `0 products found for 'zzz-no-such-tool'`; test yêu cầu đúng câu `There are no products found.` Trạng thái không có kết quả vẫn được hiển thị.
-- `tests/ui/test_products.py::test_price_slider_filters_products[chromium]`: test yêu cầu HTTP method `QUERY`, trong khi code Page Object ghi BUGGY gọi `GET /products?...`; đây là khác biệt được ghi nhận giữa PROD và BUGGY.
-- `tests/ui/test_products.py::test_contact_accepts_empty_attachment[chromium]`: screenshot có lỗi subject bắt buộc và message tối thiểu 50 ký tự; nội dung test cung cấp ngắn hơn 50 ký tự. Locator `get_by_role("alert")` cũng khớp nhiều alert. Chưa thể kết luận hành vi file đính kèm.
-- `tests/ui/test_products.py::test_logged_in_page_shows_user_menu[chromium]`: cần xác minh thủ công tài khoản API và trạng thái đăng nhập; chưa biết nguyên nhân nên không tính là bug riêng.
-- `tests/ui/test_products.py::test_footer_github_link_opens_new_tab[chromium]`: locator yêu cầu thẻ `footer a` với href cụ thể rồi timeout; ảnh khác cho thấy có link GitHub ở chân trang. Chưa đủ bằng chứng kết luận link bị hỏng.
+- `tests/bdd/test_product_search.py::test_search_for_a_product_that_does_not_exist` và `tests/ui/test_search.py::test_search_unknown_keyword_shows_no_results_message[chromium]`: trang hiển thị `0 products found for 'zzz-no-such-tool'`; test yêu cầu đúng câu `There are no products found.` Trạng thái không có kết quả vẫn được hiển thị.
+- `tests/ui/test_filter.py::test_price_slider_filters_products[chromium]`: test yêu cầu HTTP method `QUERY`, trong khi code Page Object ghi BUGGY gọi `GET /products?...`; đây là khác biệt được ghi nhận giữa PROD và BUGGY.
+- `tests/ui/test_contact_account.py::test_contact_accepts_empty_attachment[chromium]`: screenshot có lỗi subject bắt buộc và message tối thiểu 50 ký tự; nội dung test cung cấp ngắn hơn 50 ký tự. Locator `get_by_role("alert")` cũng khớp nhiều alert. Chưa thể kết luận hành vi file đính kèm.
+- `tests/ui/test_contact_account.py::test_logged_in_page_shows_user_menu[chromium]`: cần xác minh thủ công tài khoản API và trạng thái đăng nhập; chưa biết nguyên nhân nên không tính là bug riêng.
+- `tests/ui/test_navigation.py::test_footer_github_link_opens_new_tab[chromium]`: locator yêu cầu thẻ `footer a` với href cụ thể rồi timeout; ảnh khác cho thấy có link GitHub ở chân trang. Chưa đủ bằng chứng kết luận link bị hỏng.
 
 Không có test đỏ nào khác được phân loại là website chậm. Timeout của Continue Shopping được tính ở BUG-004 vì screenshot cho thấy nút không có trên trang.

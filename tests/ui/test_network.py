@@ -1,11 +1,10 @@
 import json
 import re
 
-import pytest  # noqa: F401
+import pytest
 from playwright.sync_api import expect
 
-from pages.account_page import AccountPage
-from pages.home_page import HomePage  # noqa: F401
+from pages.home_page import HomePage
 
 PRODUCT_LIST = re.compile(r"/products(\?.*)?$")
 EMPTY_PAGE = {"current_page": 1, "data": [], "from": None, "last_page": 1,
@@ -40,11 +39,3 @@ def test_home_with_empty_product_list_shows_no_results(page):
     home = HomePage(page).open()
     expect(home.no_results).to_have_text("There are no products found.")
     expect(home.product_names).to_have_count(0)
-
-@pytest.mark.ui
-@pytest.mark.smoke
-def test_account_page_after_login(logged_in_page):
-    account = AccountPage(logged_in_page).open()
-
-    expect(logged_in_page).to_have_url(re.compile(r"/account$"))
-    expect(account.title).to_have_text("My account")

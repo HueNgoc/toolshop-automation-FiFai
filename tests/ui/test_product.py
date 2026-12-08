@@ -1,0 +1,40 @@
+import pytest
+from playwright.sync_api import expect
+
+from pages.home_page import HomePage
+
+
+@pytest.mark.ui
+@pytest.mark.parametrize("order", ["price,asc", "price,desc"])
+def test_sort_by_price_orders_products(page, order):
+    """Goal: sort products by price.
+    Precondition: products are available.
+    Expected: product prices are sorted in the selected direction."""
+    home = HomePage(page).open()
+
+    expect(home.product_names.first).to_be_visible()
+    home.sort_by(order)
+    expect(home.sorting_completed).to_be_visible()
+
+    prices = home.prices()
+
+    assert prices == sorted(
+        prices,
+        reverse=order.endswith("desc")
+    ), prices
+
+
+@pytest.mark.ui
+def test_product_detail_shows_selected_product_name_and_price(page):
+    """Goal: verify product details.
+    Precondition: at least one product is available.
+    Expected: detail page displays the selected product name and price."""
+    home = HomePage(page).open()
+
+    product_name = home.product_names.first.inner_text()
+    product_price = home.prices()[0]
+
+    product = home.open_product(product_name)
+
+    expect(product.name).to_have_text(product_name)
+    assert product.price() == pytest.approx(product_price)

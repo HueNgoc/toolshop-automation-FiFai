@@ -24,6 +24,17 @@ class HomePage(BasePage):
         self.sort_select = page.get_by_test_id("sort")
         self.sorting_completed = page.get_by_test_id("sorting_completed")
         self.product_prices = page.get_by_test_id("product-price")
+
+        # Filters and slider (spec 3.2)
+        self.filter_completed = page.get_by_test_id("filter_completed")
+        self.price_slider_max = page.get_by_role("slider").nth(1)
+        # Next page. PROD: <button data-test="pagination-next">. BUGGY: <li class="pagination-next"><a>
+        # without data-test. Test id first, CSS as fallback, so the same page object works on both.
+        self.pagination_next = page.get_by_test_id("pagination-next").or_(page.locator(".pagination-next a"))
+        # Footer link that opens a new tab (spec 3.2). By role, not test id: the Toolshop used in CI
+        # (Docker 2.5) has "GitHub repo" without data-test, the public site has "GitHub Source code...".
+        self.footer_github = page.get_by_role("link", name=re.compile(r"^GitHub"))
+
         # B2: Price slider
         self.price_slider_max = page.get_by_role("slider").nth(1)
 
@@ -67,6 +78,35 @@ class HomePage(BasePage):
         self.product_card(name).first.click()
         return ProductPage(self.page)
 
+    def filter_by_category(self, category: str):
+        """Tick a category checkbox in the sidebar, e.g. "Hammer"."""
+        self.page.get_by_label(category, exact=True).check()
+        return self
+
+    def lower_max_price(self, presses: int) -> list[str]:
+        """Press PageDown on the right slider handle (each press = 20 dollars).
+
+        Every press reloads the product list. Returns the product names of the last response,
+        so the test can wait for the grid to show exactly those products.
+        """
+        self.price_slider_max.focus()
+        for _ in range(presses):
+            with self.page.expect_response(lambda r: PRODUCT_LIST.search(r.url) is not None) as last:
+                self.page.keyboard.press("PageDown")
+        return [p["name"] for p in last.value.json()["data"]]
+
+    def go_to_next_page(self):
+        """Click the next-page control and wait for the new product list."""
+        with self.page.expect_response(lambda r: PRODUCT_LIST.search(r.url) is not None):
+            self.pagination_next.click()
+        return self
+
+    def open_github_in_new_tab(self):
+        """Click the GitHub link in the footer and return the new tab (a Playwright Page)."""
+        with self.page.context.expect_page() as new_tab:
+            self.footer_github.click()
+        return new_tab.value
+    
     def prices(self) -> list[float]:
         return [float(p.replace("$", "")) for p in self.product_prices.all_inner_texts()]
 
