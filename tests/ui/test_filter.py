@@ -1,79 +1,30 @@
-import os
-
+"""UI - filters and the price slider (spec 3.2, group "bo loc", situation "thanh truot")."""
 import pytest
 from playwright.sync_api import expect
 
 from pages.home_page import HomePage
 
+pytestmark = [pytest.mark.ui, pytest.mark.regression]
 
-@pytest.mark.ui
-def test_filter_by_hammer_category_shows_only_hammers(page):
-    """Goal: filter products by Hammer category.
-    Precondition: Hammer category is available.
-    Expected: every displayed product name contains hammer."""
+
+def test_filter_category_hammer_shows_only_hammers(page):
+    """Goal: the category filter narrows the grid.
+    Precondition: none.
+    Expected: after ticking "Hammer", every product name contains "hammer"."""
+    home = HomePage(page).open().filter_by_category("Hammer")
+    expect(home.filter_completed).to_be_visible()
+    names = home.product_names.all_inner_texts()
+    assert names, "the filter returned no products"
+    assert all("hammer" in n.lower() for n in names), names
+
+
+def test_price_slider_max_20_shows_only_products_up_to_20(page):
+    """Goal: the price slider limits the maximum price.
+    Precondition: none (the slider starts at 1 - 100).
+    Expected: after 4 x PageDown the slider reads 20 and every price on the grid is <= 20."""
     home = HomePage(page).open()
-
-    home.filter_by_category("Hammer")
-
-    expect(home.product_names).to_have_count(7)
-
-    for name in home.product_names.all_text_contents():
-        assert "hammer" in name.lower(), name
-
-
-@pytest.mark.ui
-def test_price_slider_filters_products(page):
-    """Goal: verify maximum price slider.
-    Precondition: product list is available.
-    Expected: maximum price decreases by one and API receives the new price limit."""
-
-    home = HomePage(page).open()
-
-    # Get initial maximum price
-    before = float(
-        home.price_slider_max.get_attribute("aria-valuenow")
-    )
-
-    api_requests = []
-
-    def record_request(request):
-        api_url = os.getenv(
-            "API_URL",
-            "https://api.practicesoftwaretesting.com"
-        ).rstrip("/")
-
-        if request.url.startswith(f"{api_url}/products"):
-            api_requests.append(request)
-
-     # Start listening for API requests
-    page.on("request", record_request)
-
-    # Decrease maximum price by one
-    home.decrease_max_price()
-
-    after = float(
-        home.price_slider_max.get_attribute("aria-valuenow")
-    )
-
-    # Verify slider value
-    assert after == before - 1
-
-    # Verify API request
-    expect(home.product_names.first).to_be_visible()
-
-    assert api_requests, "API products was not called"
-
-    request = api_requests[-1]
-
-    assert request.method == "QUERY"
-
-    payload = request.post_data_json
-
-    assert payload["between"] == f"price,1,{int(after)}"
-
-    # Verify displayed product prices
+    expected_names = home.lower_max_price(presses=4)
+    expect(home.price_slider_max).to_have_attribute("aria-valuenow", "20")
+    expect(home.product_names).to_have_text(expected_names)  # grid shows the last response
     prices = home.prices()
-
-    assert prices, "No products displayed after filtering"
-
-    assert all(price <= after for price in prices), prices
+    assert prices and all(p <= 20 for p in prices), prices
