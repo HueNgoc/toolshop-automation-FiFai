@@ -1,5 +1,6 @@
 
 import json
+import os
 import re
 
 import pytest
@@ -101,7 +102,7 @@ def test_account_page_after_login(logged_in_page):
 def test_home_displays_custom_mocked_product(page):
     """
     Goal: verify the product grid displays data returned by a mocked API.
-    Precondition: the product list API is intercepted.
+    Precondition: TEST_EXTERNAL_URL is configured and the product list API is mocked.
     Expected: only the mocked product name and price are displayed.
     """
     mocked_product = {
@@ -117,9 +118,9 @@ def test_home_displays_custom_mocked_product(page):
         "product_image": {
             "id": "MOCKIMAGE00000000000000001",
             "by_name": "Test",
-            "by_url": "https://example.com",
+            "by_url": os.environ["TEST_EXTERNAL_URL"],
             "source_name": "Test",
-            "source_url": "https://example.com",
+            "source_url": os.environ["TEST_EXTERNAL_URL"],
             "file_name": "mock.avif",
             "title": "Mock product image"
         },
