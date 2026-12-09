@@ -36,7 +36,7 @@ def test_cart_continue_shopping_returns_to_product_list(page):
 def test_add_product_to_cart(page):
     """
     Mục tiêu: Kiểm tra chức năng thêm sản phẩm vào giỏ hàng.
-    Điều kiện: Người dùng mở sản phẩm Claw Hammer.
+    Tiền điều kiện: Claw Hammer có trong catalog và giỏ hàng ban đầu trống.
     Kết quả mong đợi: Badge giỏ hàng hiển thị số lượng 3.
     """
 

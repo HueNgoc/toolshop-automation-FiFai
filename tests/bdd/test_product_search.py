@@ -1,6 +1,6 @@
 
 import pytest
-from pytest_bdd import scenarios, given, when, then, parsers
+from pytest_bdd import given, parsers, scenario, then, when
 from playwright.sync_api import expect
 
 from pages.home_page import HomePage
@@ -8,7 +8,20 @@ from pages.home_page import HomePage
 
 pytestmark = [pytest.mark.bdd, pytest.mark.ui]
 
-scenarios("product_search.feature")
+@scenario("product_search.feature", "Search for existing products")
+def test_search_for_existing_products():
+    """Goal: verify that product search returns matches for each example keyword.
+    Precondition: the customer can open a catalog with products matching the keyword.
+    Expected: results are displayed and every product name contains the expected keyword.
+    """
+
+
+@scenario("product_search.feature", "Search for a product that does not exist")
+def test_search_for_a_product_that_does_not_exist():
+    """Goal: verify the empty state for a search with no matches.
+    Precondition: the customer can open a catalog with no product matching the test keyword.
+    Expected: 'There are no products found.' is shown and the product grid is empty.
+    """
 
 
 @pytest.fixture
