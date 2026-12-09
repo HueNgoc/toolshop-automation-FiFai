@@ -24,9 +24,9 @@ def test_contact_without_subject_shows_subject_required(page):
 
 @pytest.mark.ui
 def test_contact_attachment_with_content_is_rejected(page, tmp_path):
-    """Goal: Toolshop only accepts an EMPTY attachment (0 bytes).
-    Precondition: a non-empty .txt file.
-    Expected: the message 'File should be empty.' and nothing is sent."""
+    """Goal: verify that the contact form rejects a non-empty attachment.
+    Precondition: a non-empty .txt file and valid values for the other form fields.
+    Expected: the form reports 'File should be empty.'."""
     note = tmp_path / "note.txt"
     note.write_text("not empty")
     contact = ContactPage(page).open().fill_form(
@@ -49,7 +49,7 @@ def test_account_logged_in_user_sees_own_name(logged_in_page):
 def test_contact_empty_form_shows_required_errors(page):
     """
     Mục tiêu: Kiểm tra validation khi gửi form Contact trống.
-    Điều kiện: Người dùng mở trang Contact và không nhập thông tin.
+    Tiền điều kiện: Người dùng mở trang Contact với form trống.
     Kết quả mong đợi: Hiện Subject is required và Message is required.
     """
 

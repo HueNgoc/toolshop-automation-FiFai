@@ -53,6 +53,8 @@ def test_product_add_quantity_three_updates_cart_badge(page):
 @pytest.mark.regression
 @pytest.mark.ui
 def test_product_add_to_cart_shows_success_message(page):
-    """Goal: user gets feedback after add-to-cart. Precondition: none. Expected: a toast appears."""
+    """Goal: verify the confirmation shown after adding a product to the cart.
+    Precondition: Combination Pliers is available in the catalog.
+    Expected: the first toast reads 'Product added to shopping cart.'."""
     product = HomePage(page).open().open_product("Combination Pliers").add_to_cart()
     expect(product.toast.first).to_have_text("Product added to shopping cart.")

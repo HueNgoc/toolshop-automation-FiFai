@@ -9,7 +9,9 @@ pytestmark = [pytest.mark.api, pytest.mark.regression]
 
 @pytest.mark.smoke
 def test_status_endpoint_returns_toolshop(api):
-    """Goal: verify Toolshop API health and application identity."""
+    """Goal: verify Toolshop API health and application identity.
+    Precondition: the API base URL is configured for the target environment.
+    Expected: HTTP 200 with app_name set to Toolshop and a non-blank environment string."""
     response = api.get("/status")
 
     assert response.status == 200, response.text()
@@ -58,7 +60,8 @@ def test_search_api_returns_only_matching_names(api, case):
 @pytest.mark.api
 @pytest.mark.parametrize("path, expected", [("/users/me", 401), ("/products/does-not-exist", 404)])
 def test_protected_or_missing_resource_returns_4xx(api, path, expected):
-    """Goal: error handling. Precondition: no token.
+    """Goal: verify error handling for protected and missing resources.
+    Precondition: the request has no bearer token and uses one of the configured paths.
     Expected: 401 for a protected resource, 404 for a missing one."""
     response = api.get(path)
     assert response.status == expected, response.text()

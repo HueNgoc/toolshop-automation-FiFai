@@ -1,5 +1,5 @@
 ﻿import pytest
-from pytest_bdd import scenarios, given, when, then, parsers
+from pytest_bdd import given, parsers, scenario, then, when
 from playwright.sync_api import expect
 
 from pages.home_page import HomePage
@@ -10,7 +10,13 @@ pytestmark = [
     pytest.mark.regression,
 ]
 
-scenarios("shopping.feature")
+@scenario("shopping.feature", "Add a product and verify cart calculations")
+def test_add_a_product_and_verify_cart_calculations():
+    """Goal: verify cart quantities and prices for each shopping example.
+    Precondition: the catalog contains the selected product and the cart starts empty.
+    Expected: the badge and the single cart item show the selected quantity. The line
+    price matches unit price times quantity and the cart total matches the sum of lines.
+    """
 
 
 @pytest.fixture
